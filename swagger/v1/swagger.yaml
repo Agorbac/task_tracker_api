@@ -1,0 +1,216 @@
+---
+openapi: 3.0.1
+info:
+  title: Task Tracker API
+  version: v1
+paths:
+  "/api/v1/tags":
+    get:
+      summary: List all tags
+      tags:
+      - Tags
+      responses:
+        '200':
+          description: tags found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    is_system:
+                      type: boolean
+                  required:
+                  - id
+                  - name
+                  - is_system
+    post:
+      summary: Create a tag
+      tags:
+      - Tags
+      parameters: []
+      responses:
+        '201':
+          description: tag created
+        '422':
+          description: invalid request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              required:
+              - name
+  "/api/v1/tags/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    delete:
+      summary: Delete a tag
+      tags:
+      - Tags
+      responses:
+        '204':
+          description: tag deleted
+        '422':
+          description: cannot delete system tag
+  "/api/v1/tasks/{task_id}/instances/{date}":
+    parameters:
+    - name: task_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: date
+      in: path
+      required: true
+      description: Date in YYYY-MM-DD format
+      schema:
+        type: string
+    patch:
+      summary: Update a task instance (status or time_override)
+      tags:
+      - Task Instances
+      parameters: []
+      responses:
+        '200':
+          description: instance updated
+        '422':
+          description: invalid params
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - pending
+                  - done
+                  - cancelled
+                time_override:
+                  type: string
+                  format: date-time
+  "/api/v1/tasks":
+    post:
+      summary: Creates a task
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '201':
+          description: task created
+        '422':
+          description: invalid request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                start_date:
+                  type: string
+                  format: date-time
+                recurrence_type:
+                  type: string
+                  enum:
+                  - not_repeating
+                  - daily
+                  - monthly_day
+                  - specific_dates
+                  - even_odd
+                recurrence_params:
+                  type: object
+                tag_ids:
+                  type: array
+                  items:
+                    type: integer
+              required:
+              - title
+              - start_date
+    get:
+      summary: Retrieves tasks occurrences
+      tags:
+      - Tasks
+      parameters:
+      - name: start_date
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: end_date
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: occurrences found
+  "/api/v1/tasks/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Retrieves a task by ID
+      tags:
+      - Tasks
+      responses:
+        '200':
+          description: task found
+    patch:
+      summary: Updates a task
+      tags:
+      - Tasks
+      parameters: []
+      responses:
+        '200':
+          description: task updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+    delete:
+      summary: Deletes a task
+      tags:
+      - Tasks
+      responses:
+        '204':
+          description: task deleted
+servers:
+- url: http://localhost:3000
+  description: Local test server
